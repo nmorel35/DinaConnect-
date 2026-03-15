@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carte DinamoConnect</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.css"/>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+<header class="bg-blue-600 text-white p-4 text-center text-2xl font-bold">🗺 Carte</header>
+
+<div id="map" style="height:500px" class="m-4 rounded-xl shadow-lg"></div>
+
+<nav class="flex justify-center bg-gray-200 py-3 mt-6">
+  <a href="index.html" class="mx-3 text-blue-600 font-semibold hover:underline">Dashboard</a>
+  <a href="lignes.html" class="mx-3 text-blue-600 font-semibold hover:underline">Lignes</a>
+  <a href="arrets.html" class="mx-3 text-blue-600 font-semibold hover:underline">Arrêts</a>
+  <a href="alertes.html" class="mx-3 text-blue-600 font-semibold hover:underline">Alertes</a>
+</nav>
+
+<script src="js/app.js"></script>
+<script>
+// Carte
+const map = L.map('map').setView([48.1173, -1.6778], 13);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+// Arrêts
+async function loadArrets() {
+  const { data: arrets } = await supabase.from('arrets').select('*');
+  arrets.forEach(a => L.marker([a.latitude, a.longitude]).addTo(map).bindPopup(a.nom));
+}
+loadArrets();
+
+// Bus temps réel
+const busIcon = L.icon({iconUrl:'images/bus.png', iconSize:[30,30]});
+supabase.from('bus').on('UPDATE', payload => {
+  const bus = payload.new;
+  L.marker([bus.lat, bus.lng], {icon:busIcon}).addTo(map);
+}).subscribe();
+</script>
+
+</body>
+</html>
